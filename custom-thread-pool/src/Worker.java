@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.BlockingQueue;
 
 /**
@@ -17,19 +19,18 @@ public class Worker extends Thread{
 
     @Override
     public void run() {
-        while(!pool.isShutdown() || !taskQueue.isEmpty()){
-            try{
-                Runnable task = taskQueue.take();
-                pool.markBusy(this);        //mark this thread as busy
-                try {
-                    task.run();
-                }finally {
-                    pool.markIdle(this);    //mark this thread as idle
-                }
-            }
-            catch (InterruptedException e){
-                if(pool.isShutdown())
-                    break;      // exit if shutdown
+        while (!pool.isShutdown() || !taskQueue.isEmpty()){
+            try {
+                Runnable task = taskQueue.take();   // workers take exactly 1 job
+                pool.markBusy(this);
+
+                System.out.println(getName() + " running task...");
+                task.run();
+
+                pool.markIdle(this);
+
+            } catch (InterruptedException e) {
+                if (pool.isShutdown()) break;
             }
         }
     }

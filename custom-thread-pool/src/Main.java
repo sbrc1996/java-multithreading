@@ -9,14 +9,14 @@ public class Main {
         monitor.start();
 
         //Create the user tasks each of type runnable
-        for(int i=0;i<6;i++){
+        for(int i=1;i<=12;i++){
             int taskId = i;
             pool.submit(new MyThread(taskId));      //push these user tasks to the blocking queue
         }
 
 
 
-        Thread.sleep(3000); // wait for tasks to complete
+        Thread.sleep(3000); // wait for 3 seconds for tasks to complete
         pool.shutdown();
     }
 }

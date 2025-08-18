@@ -20,9 +20,35 @@ public class CustomThreadPool {
         //Start the pre-defined worker threads
         for(int i=0;i<poolSize;i++){
             workerThreads[i] = new Worker("Worker-"+i,taskQueue,this);
+            markIdle(workerThreads[i]);
             workerThreads[i].start();
         }
+
+        //Start co-ordinator thread
+        new Thread(this::batchCoordinator, "Batch-Coordinator").start();
     }
+
+    //===Co-coordinator Logic
+    private void batchCoordinator() {
+        while(!isShutdown || !taskQueue.isEmpty()){
+            try{
+                int batchSize = Math.min(poolSize,taskQueue.size());
+                if(batchSize == 0){
+                    Thread.sleep(2000);
+                    continue;
+                }
+                System.out.println("Starting new batch of size " + batchSize);
+
+                //Wait for 2 seconds until this batch finishes
+                Thread.sleep(2000);
+            }
+            catch (InterruptedException e){
+                if(isShutdown)
+                    break;
+            }
+        }
+    }
+
 
     /**
     Submit method to upload the user defined Runnable threads into the Blocking queue
@@ -44,6 +70,7 @@ public class CustomThreadPool {
     public boolean isShutdown() {
         return isShutdown;
     }
+    public int getPoolSize(){return poolSize;}
 
     //---busy/idle tracking
     protected void markBusy(Worker worker){
